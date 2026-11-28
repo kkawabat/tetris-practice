@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finesse Trainer</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
+    <link rel="stylesheet" href="./styles.css">
+    <style>
+        .container.trainer { max-width: 52em; }
+        .trainer-layout {
+            display: flex;
+            gap: 1.5em;
+            justify-content: center;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            text-align: left;
+        }
+        #board {
+            display: block;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            max-width: 100%;
+            height: auto;
+        }
+        .side { flex: 1 1 18em; min-width: 16em; }
+        #hud { margin: 0.5em 0; }
+        #result { min-height: 1.4em; }
+        #solution { min-height: 1.4em; color: orange; font-size: 1.1em; letter-spacing: 0.1em; }
+        .grade { display: inline-block; padding: 0 0.4em; border-radius: 3px; color: #111; font-weight: 700; }
+        .grade-again { background: #d9776b; }
+        .grade-hard { background: #e0c070; }
+        .grade-good { background: #8fbf6a; }
+        .grade-easy { background: #5fb3b3; }
+        .mastery-row { display: grid; grid-template-columns: 3.5em 1fr 6em; gap: 0.5em; align-items: center; margin: 0.25em 0; }
+        .bar { height: 0.6em; background: rgba(255, 255, 255, 0.1); border-radius: 3px; overflow: hidden; }
+        .bar > div { height: 100%; }
+        .settings-grid { display: grid; grid-template-columns: 1fr 6em; gap: 0.35em 0.75em; align-items: center; }
+        .settings-grid input[type=number] { width: 100%; font-family: inherit; }
+        .binding-row { display: flex; justify-content: space-between; align-items: center; margin: 0.2em 0; }
+        .binding-row button { min-width: 7em; margin: 0; padding: 0.2em 0.5em; }
+        details summary { cursor: pointer; }
+    </style>
+</head>
+<body>
+    <a class="back-link" href="./index.html" title="Back to all drills">←</a>
+    <div class="container trainer">
+        <h1>Finesse Trainer</h1>
+        <p class="muted" style="margin-bottom: 1.5em">Drop each piece on the orange outline in as few presses as possible. Holding a direction counts as one press. Clean, fast placements come back less often; misses come back in a few rounds.</p>
+
+        <div class="trainer-layout">
+            <canvas id="board"></canvas>
+            <div class="side">
+                <p id="hud"></p>
+                <p id="result"></p>
+                <p id="solution"></p>
+                <p class="muted">After a miss, press drop or restart to continue.</p>
+
+                <div class="panel">
+                    <h3>Progress</h3>
+                    <p class="muted" id="stats"></p>
+                    <div id="mastery"></div>
+                    <p class="muted">Untick a piece to leave it out of the drill.</p>
+                </div>
+
+                <details class="panel">
+                    <summary>Handling and grading</summary>
+                    <div class="settings-grid">
+                        <label for="das">DAS (ms)</label><input type="number" id="das" min="0" step="1">
+                        <label for="arr">ARR (ms, 0 = instant)</label><input type="number" id="arr" min="0" step="1">
+                        <label for="easyMs">Easy if under (ms)</label><input type="number" id="easyMs" min="0" step="50">
+                        <label for="goodMs">Good if under (ms)</label><input type="number" id="goodMs" min="0" step="50">
+                        <label for="allow180">Allow 180 rotation</label><input type="checkbox" id="allow180">
+                    </div>
+                </details>
+
+                <details class="panel">
+                    <summary>Keys</summary>
+                    <div id="bindings"></div>
+                </details>
+
+                <button type="button" id="resetProgress">Reset progress</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { startFinesseTrainer } from './src/FinesseTrainer.ts';
+        startFinesseTrainer();
+    </script>
+</body>
+</html>

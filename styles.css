@@ -1,0 +1,208 @@
+/* Shared look with kankawabata.com and the GameWork demos (dark terminal look, orange accent) */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: monospace;
+    background: #333;
+    color: #fff;
+    min-height: 100vh;
+    padding: 3em 1em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 40em;
+    text-align: center;
+}
+
+.container.landing {
+    max-width: 48em;
+}
+
+h1 {
+    font-size: 2em;
+    font-weight: 700;
+    margin-bottom: 1em;
+}
+
+/* blinking terminal caret after the page title */
+h1::after {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-left: 0.15em;
+    background: orange;
+    vertical-align: text-bottom;
+    animation: blink-caret 1s step-end infinite;
+}
+
+@keyframes blink-caret {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+h3 {
+    margin-bottom: 0.5em;
+}
+
+a {
+    color: orange;
+}
+
+.panel {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 1em;
+    margin: 1em 0;
+}
+
+.muted {
+    color: #999;
+    font-size: 0.85em;
+}
+
+.muted code {
+    font-family: inherit;
+    color: #ccc;
+}
+
+/* --- landing page demo grid --- */
+
+.demo-category {
+    margin: 1.5em 0;
+    text-align: left;
+}
+
+.demo-category h2 {
+    font-size: 1.15em;
+    font-weight: 700;
+    margin-bottom: 0.25em;
+}
+
+.demo-category > .muted {
+    margin-bottom: 0.75em;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15em, 1fr));
+    gap: 1em;
+    margin: 1em 0;
+}
+
+.demo-category .demo-grid {
+    margin: 0.75em 0 0;
+}
+
+.demo-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    padding: 1em;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s;
+}
+
+.demo-card:hover {
+    border-color: orange;
+    transform: translateY(-2px);
+}
+
+.demo-card:hover .demo-title {
+    color: orange;
+}
+
+.demo-icon {
+    font-size: 2em;
+}
+
+.demo-title {
+    font-size: 1.1em;
+    font-weight: 700;
+}
+
+.demo-description {
+    color: #ccc;
+    font-size: 0.85em;
+    line-height: 1.4;
+}
+
+.demo-card.coming-soon {
+    color: #666;
+    cursor: default;
+}
+
+.demo-card.coming-soon:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+    transform: none;
+}
+
+.demo-card.coming-soon .demo-description {
+    color: #666;
+}
+
+.demo-card.coming-soon .demo-icon {
+    filter: grayscale(1) brightness(0.6);
+}
+
+.coming-soon-badge {
+    color: #999;
+    font-size: 0.75em;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+/* --- buttons / inputs --- */
+
+button {
+    font-family: inherit;
+    color: #333;
+    background: orange;
+    font-weight: 700;
+    border: 0;
+    border-radius: 12px;
+    padding: 0.75em 1.5em;
+    margin: 0.5em;
+    cursor: pointer;
+    font-size: 1em;
+    white-space: nowrap;
+    transition: color 0.15s;
+}
+
+button:hover {
+    color: #fff;
+}
+
+button:disabled {
+    background: #555;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.back-link {
+    position: fixed;
+    top: 0.75em;
+    left: 0.9em;
+    font-size: 1.5em;
+    color: #ccc;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: orange;
+}
+
