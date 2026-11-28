@@ -2,13 +2,14 @@
 // Counts presses the way finesse is scored: every keydown of a move or rotate
 // key is one press, however long it is held.
 
-export type Action = 'left' | 'right' | 'cw' | 'ccw' | 'flip' | 'drop' | 'restart';
+export type Action = 'left' | 'right' | 'soft' | 'cw' | 'ccw' | 'flip' | 'drop' | 'restart';
 
-export const ACTIONS: Action[] = ['left', 'right', 'cw', 'ccw', 'flip', 'drop', 'restart'];
+export const ACTIONS: Action[] = ['left', 'right', 'soft', 'cw', 'ccw', 'flip', 'drop', 'restart'];
 
 export const ACTION_LABELS: Record<Action, string> = {
   left: 'Move left',
   right: 'Move right',
+  soft: 'Soft drop (to floor)',
   cw: 'Rotate clockwise',
   ccw: 'Rotate counter-clockwise',
   flip: 'Rotate 180',
@@ -21,6 +22,7 @@ export type Bindings = Record<Action, string>;
 export const DEFAULT_BINDINGS: Bindings = {
   left: 'ArrowLeft',
   right: 'ArrowRight',
+  soft: 'ArrowDown',
   cw: 'ArrowUp',
   ccw: 'KeyZ',
   flip: 'KeyA',

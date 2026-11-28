@@ -12,6 +12,7 @@ export default defineConfig({
       input: {
         index: 'index.html',
         finesse: 'finesse.html',
+        spins: 'spins.html',
       },
     },
   },
