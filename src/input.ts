@@ -19,15 +19,17 @@ export const ACTION_LABELS: Record<Action, string> = {
 
 export type Bindings = Record<Action, string>;
 
+// Defaults follow Kan's own game config: arrows to move, up to hard drop,
+// A/D to rotate, W for 180, F4 to retry.
 export const DEFAULT_BINDINGS: Bindings = {
   left: 'ArrowLeft',
   right: 'ArrowRight',
   soft: 'ArrowDown',
-  cw: 'ArrowUp',
-  ccw: 'KeyZ',
-  flip: 'KeyA',
-  drop: 'Space',
-  restart: 'KeyR',
+  cw: 'KeyD',
+  ccw: 'KeyA',
+  flip: 'KeyW',
+  drop: 'ArrowUp',
+  restart: 'F4',
 };
 
 export interface Handling {

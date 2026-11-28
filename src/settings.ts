@@ -20,7 +20,8 @@ export interface Settings extends Handling {
 export type NumberSetting = 'das' | 'arr' | 'easyMs' | 'goodMs' | 'spinEasyMs' | 'spinGoodMs';
 
 export const DEFAULT_SETTINGS: Settings = {
-  das: 133, arr: 0, allow180: false, easyMs: 900, goodMs: 1800, spinEasyMs: 2500, spinGoodMs: 5000,
+  // DAS 9 frames at 60 fps = 150 ms, ARR 0, 180 on: matches Kan's game config.
+  das: 150, arr: 0, allow180: true, easyMs: 900, goodMs: 1800, spinEasyMs: 2500, spinGoodMs: 5000,
   bindings: { ...DEFAULT_BINDINGS },
 };
 
