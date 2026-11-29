@@ -13,6 +13,7 @@ export default defineConfig({
         index: 'index.html',
         finesse: 'finesse.html',
         spins: 'spins.html',
+        replay: 'replay.html',
       },
     },
   },

@@ -2,9 +2,9 @@
 // Counts presses the way finesse is scored: every keydown of a move or rotate
 // key is one press, however long it is held.
 
-export type Action = 'left' | 'right' | 'soft' | 'cw' | 'ccw' | 'flip' | 'drop' | 'restart';
+export type Action = 'left' | 'right' | 'soft' | 'cw' | 'ccw' | 'flip' | 'drop' | 'hold' | 'restart';
 
-export const ACTIONS: Action[] = ['left', 'right', 'soft', 'cw', 'ccw', 'flip', 'drop', 'restart'];
+export const ACTIONS: Action[] = ['left', 'right', 'soft', 'cw', 'ccw', 'flip', 'drop', 'hold', 'restart'];
 
 export const ACTION_LABELS: Record<Action, string> = {
   left: 'Move left',
@@ -14,13 +14,14 @@ export const ACTION_LABELS: Record<Action, string> = {
   ccw: 'Rotate counter-clockwise',
   flip: 'Rotate 180',
   drop: 'Hard drop',
+  hold: 'Hold',
   restart: 'Restart piece',
 };
 
 export type Bindings = Record<Action, string>;
 
 // Defaults follow Kan's own game config: arrows to move, up to hard drop,
-// A/D to rotate, W for 180, F4 to retry.
+// A/D to rotate, W for 180, S to hold, F4 to retry.
 export const DEFAULT_BINDINGS: Bindings = {
   left: 'ArrowLeft',
   right: 'ArrowRight',
@@ -29,6 +30,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   ccw: 'KeyA',
   flip: 'KeyW',
   drop: 'ArrowUp',
+  hold: 'KeyS',
   restart: 'F4',
 };
 
@@ -95,7 +97,7 @@ export class Keyboard {
       this.lastRepeat = 0;
       return;
     }
-    if (a !== 'drop' && a !== 'restart') this.sink.pressed(a);
+    if (a !== 'drop' && a !== 'restart' && a !== 'hold') this.sink.pressed(a);
     this.sink.action(a);
   }
 

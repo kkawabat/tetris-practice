@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Replay Analyzer</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
+    <link rel="stylesheet" href="./styles.css">
+    <style>
+        .container.trainer { max-width: 72em; }
+        #drop {
+            border: 2px dashed rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            padding: 1.5em 1em;
+            cursor: pointer;
+            display: block;
+        }
+        #drop.over { border-color: orange; background: rgba(255, 165, 0, 0.08); }
+        #drop.compact { padding: 0.5em 1em; }
+        #drop.compact .muted, #drop.compact .when-empty { display: none; }
+        #drop:not(.compact) .when-loaded { display: none; }
+        #drop input { display: none; }
+        #loadError { color: #d9776b; min-height: 1.2em; }
+        .layout { display: flex; gap: 1.5em; justify-content: center; align-items: flex-start; flex-wrap: wrap; text-align: left; }
+        .boardcol { flex: 0 1 auto; max-width: 100%; }
+        #board { display: block; border-radius: 4px; max-width: 100%; height: auto; }
+        #strip { display: block; width: 100%; height: 48px; border-radius: 4px; cursor: pointer; margin-top: 0.5em; }
+        #scrub { width: 100%; accent-color: orange; }
+        .side { flex: 1 1 20em; min-width: 18em; }
+        .controls { display: flex; align-items: center; gap: 0.25em; flex-wrap: wrap; }
+        .controls button { margin: 0.2em; padding: 0.4em 0.9em; }
+        .row { display: flex; gap: 0.75em; align-items: center; flex-wrap: wrap; margin: 0.35em 0; }
+        select, input[type=number] { font-family: inherit; }
+        .chip { margin: 0.15em; padding: 0.2em 0.6em; border-radius: 8px; font-weight: 400; background: #444; color: #eee; }
+        .chip:hover { color: orange; }
+        #garbageList, #reviewOut { display: flex; flex-wrap: wrap; }
+        .plan { margin: 0.25em 0 0.5em 1.5em; }
+        .plan li.cur { color: orange; }
+        .swatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; margin-right: 0.4em; vertical-align: middle; }
+        .gtag { display: inline-block; padding: 0 0.4em; border-radius: 3px; color: #111; font-weight: 700; font-size: 0.85em; }
+        .g-best { background: #5fb3b3; } .g-good { background: #8fbf6a; } .g-inacc { background: #e0c070; } .g-miss { background: #d9776b; }
+        .legend { font-size: 0.8em; color: #999; }
+        .legend span { margin-right: 1em; }
+        .cmp { border-collapse: collapse; margin: 0.5em 0; }
+        .cmp td, .cmp th { padding: 0.15em 0.8em 0.15em 0; text-align: left; }
+        .result { color: orange; }
+        .settings-grid { display: grid; grid-template-columns: 1fr 6em; gap: 0.35em 0.75em; align-items: center; }
+        .settings-grid input[type=number] { width: 100%; }
+        .binding-row { display: flex; justify-content: space-between; align-items: center; margin: 0.2em 0; }
+        .binding-row button { min-width: 7em; margin: 0; padding: 0.2em 0.5em; }
+        details summary { cursor: pointer; }
+        h3 { font-size: 1em; }
+        body.ghosting #scrub { visibility: hidden; }
+    </style>
+</head>
+<body>
+    <a class="back-link" href="./index.html" title="Back to all drills">←</a>
+    <div class="container trainer">
+        <h1>Replay Analyzer</h1>
+        <p class="muted" style="margin-bottom: 1em">Drop a TETR.IO replay (.ttrm from a versus match, or .ttr). Step through your moves with a bot's suggestion next to each one, then replay the round yourself against the opponent's garbage, arriving at the same moments it did.</p>
+
+        <label id="drop" class="panel">
+            <input type="file" id="file" accept=".ttrm,.ttr,.json,application/json">
+            <span class="when-empty"><strong>Drop a replay here</strong> or click to choose a file.</span>
+            <span class="when-loaded"><span id="dropName"></span> Drop or click to load another.</span>
+            <p class="muted">Download one from a match's replay button in TETR.IO. Everything runs in this browser; nothing is uploaded.</p>
+            <p id="loadError"></p>
+        </label>
+
+        <div id="workspace" hidden>
+            <p id="replayTitle" style="margin: 0.5em 0"></p>
+            <div class="row" style="justify-content: center">
+                <label>Round <select id="round"></select></label>
+                <label>Player <select id="player"></select></label>
+            </div>
+            <p class="muted" id="roundSummary"></p>
+
+            <div class="layout">
+                <div class="boardcol">
+                    <canvas id="board"></canvas>
+                    <input type="range" id="scrub" min="0" max="0" value="0">
+                    <canvas id="strip" width="504" height="48"></canvas>
+                    <p class="legend"><span style="color:#d9776b">▲ garbage received</span><span style="color:#5fb3b3">▼ attack sent</span><span style="color:#e0c070">▪ mistake</span></p>
+                </div>
+
+                <div class="side">
+                    <div id="viewerPanel">
+                        <div class="controls">
+                            <button type="button" id="prev" title="Previous piece (←)">◀◀</button>
+                            <button type="button" id="play" title="Play / pause (Space)">▶</button>
+                            <button type="button" id="next" title="Next piece (→)">▶▶</button>
+                            <select id="speed" title="Playback speed">
+                                <option value="0.25">¼×</option><option value="0.5">½×</option><option value="1">1×</option><option value="2">2×</option>
+                            </select>
+                        </div>
+                        <p><span id="clock"></span> · <span id="pieceNo"></span></p>
+                        <p id="incomingSoon" style="color:#d9776b; min-height: 1.2em"></p>
+
+                        <div class="panel">
+                            <div class="row">
+                                <label><input type="checkbox" id="analyze"> Analyze</label>
+                                <label>looking ahead <select id="previews">
+                                    <option value="1">1 piece</option><option value="2">2 pieces</option><option value="3">3 pieces</option><option value="5">5 pieces</option>
+                                </select></label>
+                            </div>
+                            <div id="analysis"></div>
+                            <div class="controls">
+                                <button type="button" id="linePrev">◀ plan</button>
+                                <button type="button" id="lineNext">plan ▶</button>
+                            </div>
+                            <p class="muted">The bot scores boards on holes, height, bumpiness and T-slots, and moves on the attack they send (TETR.IO's league table). It's a strong hint, not a solver.</p>
+                        </div>
+
+                        <div class="panel">
+                            <h3>Grade the whole round</h3>
+                            <button type="button" id="reviewBtn">Analyze every move</button>
+                            <p class="muted" id="reviewStatus"></p>
+                            <div id="reviewOut"></div>
+                        </div>
+
+                        <div class="panel">
+                            <h3>Garbage ghost</h3>
+                            <p class="muted">Play the round yourself: same pieces, and the garbage you received arrives at the same moments. Your own attack cancels it as it would in a match. The opponent doesn't react to what you send.</p>
+                            <button type="button" id="ghostStart">Play from the start</button>
+                            <button type="button" id="ghostHere">Play from this piece</button>
+                            <h3 style="margin-top: 0.75em">Garbage you received</h3>
+                            <div id="garbageList"></div>
+                        </div>
+                    </div>
+
+                    <div id="ghostPanel" class="panel" hidden>
+                        <h3>Garbage ghost</h3>
+                        <div id="ghostHud"></div>
+                        <p class="muted" id="keysHint"></p>
+                        <button type="button" id="ghostRetry">Retry</button>
+                        <button type="button" id="ghostQuit">Back to replay</button>
+                    </div>
+
+                    <details class="panel">
+                        <summary>Handling and keys (ghost)</summary>
+                        <div class="settings-grid">
+                            <label for="das">DAS (ms)</label><input type="number" id="das" min="0" step="1">
+                            <label for="arr">ARR (ms, 0 = instant)</label><input type="number" id="arr" min="0" step="1">
+                            <label for="sdf">Soft drop factor (41 = instant)</label><input type="number" id="sdf" min="5" max="41" step="1">
+                        </div>
+                        <div id="bindings"></div>
+                        <p class="muted">Shared with the other drills.</p>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { startReplayAnalyzer } from './src/ReplayAnalyzer.ts';
+        startReplayAnalyzer();
+    </script>
+</body>
+</html>
