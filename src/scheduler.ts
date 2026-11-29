@@ -78,9 +78,18 @@ export function review(deck: DeckState, id: string, grade: Grade): CardState {
 }
 
 /**
- * Pick the next card: the most overdue card if any is due; otherwise a card
- * never seen before; otherwise whichever comes due soonest. `exclude` keeps
- * the same card from showing twice in a row.
+ * While unseen cards remain, the share of picks that go to them even when
+ * reviews (misses included) are due. A miss is already retried on the spot,
+ * so new cards come first and reviews are sprinkled in.
+ */
+export const NEW_SHARE = 0.8;
+
+/**
+ * Pick the next card. While unseen cards remain, pick one of them NEW_SHARE
+ * of the time and the most overdue due card otherwise; with nothing due, always
+ * a new one. Once every card has been seen: the most overdue card, else
+ * whichever comes due soonest. `exclude` keeps the same card from showing
+ * twice in a row.
  */
 export function pickNext(deck: DeckState, ids: readonly string[], rand: () => number = Math.random, exclude?: string): string {
   const pool = ids.length > 1 && exclude ? ids.filter((i) => i !== exclude) : ids;
@@ -92,8 +101,9 @@ export function pickNext(deck: DeckState, ids: readonly string[], rand: () => nu
     if (!c) { fresh.push(id); continue; }
     if (c.due < bestDue || (c.due === bestDue && rand() < 0.5)) { best = id; bestDue = c.due; }
   }
-  if (best !== null && bestDue <= deck.round) return best;
-  if (fresh.length) return fresh[Math.floor(rand() * fresh.length)];
+  const due = best !== null && bestDue <= deck.round;
+  if (fresh.length && (!due || rand() < NEW_SHARE)) return fresh[Math.floor(rand() * fresh.length)];
+  if (due) return best!;
   return best ?? pool[0];
 }
 
