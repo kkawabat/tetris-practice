@@ -5,7 +5,7 @@ import {
   allPlacements, placementsFor, solveFinesse, optimalTable,
 } from '../src/finesse';
 import {
-  newDeck, pickNext, review, RELEARN_GAP,
+  newDeck, NEW_SHARE, pickNext, review, RELEARN_GAP,
 } from '../src/scheduler';
 
 describe('engine', () => {
@@ -78,14 +78,27 @@ describe('scheduler', () => {
     for (let i = 1; i < gaps.length; i++) expect(gaps[i]).toBeGreaterThan(gaps[i - 1]);
   });
 
-  it('prefers due cards, then new cards, then the soonest due', () => {
+  it('mostly picks new cards over due ones, even missed ones', () => {
     const d = newDeck();
     review(d, 'a', 'good'); // due at 8
     review(d, 'b', 'again'); // due at 1 + 3 = 4
     d.round = 5;
-    expect(pickNext(d, ['a', 'b', 'c'])).toBe('b');
+    const fresh = () => 0; // under NEW_SHARE: take a new card
+    const review_ = () => 0.99; // over NEW_SHARE: take the due card
+    expect(pickNext(d, ['a', 'b', 'c'], fresh)).toBe('c');
+    expect(pickNext(d, ['a', 'b', 'c'], review_)).toBe('b');
+    let newPicks = 0;
+    for (let i = 0; i < 1000; i++) if (pickNext(d, ['a', 'b', 'c']) === 'c') newPicks++;
+    expect(newPicks / 1000).toBeGreaterThan(NEW_SHARE - 0.08);
+  });
+
+  it('once every card is seen: most overdue, else soonest due', () => {
+    const d = newDeck();
+    review(d, 'a', 'good'); // due at 8
+    review(d, 'b', 'again'); // due at 1 + 3 = 4
+    d.round = 5;
+    expect(pickNext(d, ['a', 'b'])).toBe('b');
     review(d, 'b', 'easy');
-    expect(pickNext(d, ['a', 'b', 'c'])).toBe('c');
     expect(pickNext(d, ['a', 'b'])).toBe('a');
   });
 

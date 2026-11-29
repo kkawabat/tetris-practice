@@ -6,7 +6,7 @@ import {
   cellsKey, cellsOf, hardDrop, Piece, PieceType, rotate, shift, shiftToWall, spawnPiece,
 } from './engine';
 import { Action, Keyboard } from './input';
-import { drawFrame, Frame, PIECE_COLORS, sizeCanvas } from './render';
+import { drawFrame, PIECE_COLORS, sizeCanvas } from './render';
 import { DeckState, Grade, loadDeck, mastery, newDeck, pickNext, review, saveDeck } from './scheduler';
 import {
   bindNumber, blurButtonsOnClick, loadSettings, renderBindings, saveSettings, Settings, wireResetButton,
@@ -53,9 +53,9 @@ export function startSpinTrainer(): void {
   let presses = 0;
   let spawnedAt = 0;
   let restarted = false;
-  let state: 'playing' | 'result' = 'playing';
+  /** Set after a miss: the same drill comes back, and the retry isn't graded again. */
+  let retrying = false;
   let lastId: string | undefined;
-  let landed: Frame['landed'];
 
   const activeIds = () => puzzles.filter((p) => enabledPieces.has(p.type)).map((p) => p.id);
 
@@ -65,9 +65,7 @@ export function startSpinTrainer(): void {
     lastId = id;
     board = boardFrom(card.filled);
     restarted = false;
-    landed = undefined;
-    state = 'playing';
-    $('result').textContent = '';
+    retrying = false;
     $('solution').textContent = '';
     resetPiece();
     renderStats();
@@ -84,23 +82,17 @@ export function startSpinTrainer(): void {
   const kb = new Keyboard(
     {
       shift: (dir) => {
-        if (state !== 'playing') return false;
         const q = shift(board, piece, dir);
         if (q) piece = q;
         return !!q;
       },
-      shiftToWall: (dir) => { if (state === 'playing') piece = shiftToWall(board, piece, dir); },
+      shiftToWall: (dir) => { piece = shiftToWall(board, piece, dir); },
       pressed: (a: Action) => {
-        if (state !== 'playing') return;
         if (a === 'flip' && !settings.allow180) return;
         presses++;
         renderHud();
       },
       action: (a) => {
-        if (state === 'result') {
-          if (a === 'drop' || a === 'restart') nextCard();
-          return;
-        }
         if (a === 'cw' || a === 'ccw' || (a === 'flip' && settings.allow180)) {
           const q = rotate(board, piece, a === 'cw' ? 1 : a === 'ccw' ? -1 : 2);
           if (q) piece = q;
@@ -126,19 +118,35 @@ export function startSpinTrainer(): void {
     const best = optimal(card);
     const ms = performance.now() - spawnedAt;
     const grade = gradeSpin(solved, presses, best, ms, settings, restarted);
+    const verdict = !solved ? 'Not in the slot' : presses > best ? `Spun in, ${presses} presses (best ${best})` : `Clean spin, ${presses}/${best}`;
+    const secs = `${(ms / 1000).toFixed(2)}s`;
+
+    if (retrying) {
+      // Already graded on the first miss: a retry only decides whether to move on.
+      if (grade === 'again') {
+        $('result').innerHTML = `<span class="grade grade-again">retry</span> ${verdict} · ${secs} · try again`;
+        resetPiece();
+      } else {
+        $('result').innerHTML = `<span class="grade grade-good">fixed</span> ${verdict} · ${secs}`;
+        nextCard();
+      }
+      return;
+    }
+
     const after = review(deck, card.id, grade);
     saveDeck(DECK_KEY, deck);
-    landed = { cells, ok: solved };
-    state = 'result';
-
-    const verdict = !solved ? 'Not in the slot' : presses > best ? `Spun in, ${presses} presses (best ${best})` : `Clean spin, ${presses}/${best}`;
-    $('result').innerHTML = `<span class="grade grade-${grade}">${grade}</span> ${verdict} · ${(ms / 1000).toFixed(2)}s · back in ${after.interval} rounds`;
-    if (grade === 'again' || presses > best) {
+    $('result').innerHTML = `<span class="grade grade-${grade}">${grade}</span> ${verdict} · ${secs} · back in ${after.interval} rounds`;
+    if (grade === 'again') {
+      // Miss: same puzzle again straight away, with the shortest input shown.
       const sol = solveSpin(card, settings.allow180) ?? [];
       $('solution').textContent = `Shortest: ${sol.map((m) => SPIN_MOVE_LABELS[m]).join('  ')}`;
+      retrying = true;
+      restarted = false;
+      resetPiece();
+      renderStats();
+    } else {
+      nextCard();
     }
-    renderStats();
-    if (grade !== 'again' && presses <= best) setTimeout(() => { if (state === 'result' && lastId === card.id) nextCard(); }, 600);
   }
 
   function draw(): void {
@@ -146,10 +154,9 @@ export function startSpinTrainer(): void {
       drawFrame(ctx, {
         board,
         target: card.cells,
-        ghost: state === 'playing' ? cellsOf(hardDrop(board, piece)) : undefined,
-        piece: state === 'playing' ? cellsOf(piece) : undefined,
+        ghost: cellsOf(hardDrop(board, piece)),
+        piece: cellsOf(piece),
         color: PIECE_COLORS[card.type],
-        landed,
       });
     }
     requestAnimationFrame(draw);
