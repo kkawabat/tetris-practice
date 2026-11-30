@@ -18,6 +18,17 @@ Linked from the portfolio as an external card (`url` in
   Generic over card ids so every drill shares it.
 - `src/input.ts` — keyboard with DAS/ARR; counts presses for grading.
 - `src/FinesseTrainer.ts` + `finesse.html` — the finesse drill page.
+- `src/replay/sim.ts` — reads TETR.IO replays (.ttrm/.ttr) and re-simulates
+  them with the MIT Triangle.js engine (`@haelp/teto`), which reproduces
+  TETR.IO frame for frame (checked: final boards and attack sent match the
+  replay's own stats). Replays hold only key presses and incoming garbage.
+- `src/bot/core.ts` — placement bot on TETR.IO rules (SRS+ kicks incl. 180,
+  all-mini+ spins, league attack table): movegen, heuristic eval, beam search
+  with hold over 1-5 previews. Runs in `src/bot/worker.ts`.
+- `src/ReplayAnalyzer.ts` + `replay.html` — replay page: scrub a round,
+  bot suggestion per piece, whole-round grading, and the garbage ghost (play
+  the round from the start or any piece with the same pieces and the
+  opponent's garbage at the original frames, on a fresh engine).
 - `index.html` — landing page listing the drills.
 
 Progress and settings live in `localStorage` only.

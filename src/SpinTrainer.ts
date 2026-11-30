@@ -201,7 +201,7 @@ export function startSpinTrainer(): void {
     saveSettings(settings);
     renderHud();
   };
-  renderBindings('bindings', settings, kb);
+  renderBindings('bindings', settings, kb, ['hold']);
   wireResetButton('resetProgress', () => { deck = newDeck(); saveDeck(DECK_KEY, deck); nextCard(); });
   blurButtonsOnClick();
 

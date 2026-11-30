@@ -7,6 +7,8 @@ const SETTINGS_KEY = 'tetris-practice:settings';
 
 export interface Settings extends Handling {
   allow180: boolean;
+  /** Soft drop factor for the replay ghost (TETR.IO's SDF; 41 = instant). */
+  sdf: number;
   /** Finesse: placement time at or under which a clean placement grades "easy"... */
   easyMs: number;
   /** ...and "good"; slower is "hard". */
@@ -17,11 +19,11 @@ export interface Settings extends Handling {
   bindings: Bindings;
 }
 
-export type NumberSetting = 'das' | 'arr' | 'easyMs' | 'goodMs' | 'spinEasyMs' | 'spinGoodMs';
+export type NumberSetting = 'das' | 'arr' | 'sdf' | 'easyMs' | 'goodMs' | 'spinEasyMs' | 'spinGoodMs';
 
 export const DEFAULT_SETTINGS: Settings = {
   // DAS 9 frames at 60 fps = 150 ms, ARR 0, 180 on: matches Kan's game config.
-  das: 150, arr: 0, allow180: true, easyMs: 900, goodMs: 1800, spinEasyMs: 2500, spinGoodMs: 5000,
+  das: 150, arr: 0, sdf: 32, allow180: true, easyMs: 900, goodMs: 1800, spinEasyMs: 2500, spinGoodMs: 5000,
   bindings: { ...DEFAULT_BINDINGS },
 };
 

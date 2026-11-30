@@ -190,7 +190,7 @@ export function startFinesseTrainer(): void {
     saveSettings(settings);
     renderHud();
   };
-  renderBindings('bindings', settings, kb, ['soft']);
+  renderBindings('bindings', settings, kb, ['soft', 'hold']);
   wireResetButton('resetProgress', () => { deck = newDeck(); saveDeck(DECK_KEY, deck); nextCard(); });
   blurButtonsOnClick();
 
