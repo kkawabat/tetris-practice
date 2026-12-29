@@ -9,7 +9,9 @@
     <style>
         [hidden] { display: none !important; }
         .container.trainer { max-width: 80em; }
-        #lobby { max-width: 40em; margin: 0 auto; }
+        #lobby { max-width: 48em; margin: 0 auto; }
+        .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(17em, 1fr)); gap: 1em; }
+        .modes .panel { margin: 0; }
         .rules { text-align: left; padding-left: 1.2em; line-height: 1.5; }
         .rules li { margin: 0.3em 0; }
         .row { display: flex; gap: 0.75em; align-items: center; justify-content: center; flex-wrap: wrap; margin: 0.5em 0; }
@@ -60,18 +62,26 @@
                     <option value="0">None, play to top-out</option>
                 </select>
             </div>
-            <div id="online">
-                <div class="row"><button type="button" id="hostBtn">Invite a player</button></div>
-                <form class="row" id="joinForm">
-                    <input type="text" id="codeInput" maxlength="6" placeholder="Room code" aria-label="Room code" autocomplete="off">
-                    <button type="submit">Join</button>
-                </form>
-            </div>
-            <div class="row"><button type="button" id="botBtn">Play the bot</button></div>
-            <div class="panel" id="invite" hidden>
-                <p>Send this link, or read out the code.</p>
-                <p id="roomCode"></p>
-                <div class="row"><input type="text" id="roomLink" readonly aria-label="Invite link"><button type="button" id="copyBtn">Copy link</button></div>
+            <div class="modes">
+                <section class="panel" id="online">
+                    <h3>Multiplayer</h3>
+                    <p class="muted">Play someone in another browser. Send them a link or a room code.</p>
+                    <div class="row"><button type="button" id="hostBtn">Invite a player</button></div>
+                    <form class="row" id="joinForm">
+                        <input type="text" id="codeInput" maxlength="6" placeholder="Room code" aria-label="Room code" autocomplete="off">
+                        <button type="submit">Join</button>
+                    </form>
+                    <div id="invite" hidden>
+                        <p>Send this link, or read out the code.</p>
+                        <p id="roomCode"></p>
+                        <div class="row"><input type="text" id="roomLink" readonly aria-label="Invite link"><button type="button" id="copyBtn">Copy link</button></div>
+                    </div>
+                </section>
+                <section class="panel">
+                    <h3>Against the bot</h3>
+                    <p class="muted">Play on your own. Same rules, and the bot moves as soon as the turn starts.</p>
+                    <div class="row"><button type="button" id="botBtn">Play the bot</button></div>
+                </section>
             </div>
             <p id="message" role="status"></p>
         </div>
