@@ -33,12 +33,24 @@ const newSeed = () => crypto.getRandomValues(new Int32Array(1))[0];
 
 // --- Against the bot --------------------------------------------------------
 
+/**
+ * How many upcoming pieces the bot plans with. In test games between
+ * neighbouring levels, the higher one won every time.
+ */
+export const BOT_LEVELS = {
+  easy: { name: 'Easy', previews: 0 },
+  medium: { name: 'Medium', previews: 1 },
+  hard: { name: 'Hard', previews: 2 },
+  expert: { name: 'Expert', previews: 4 },
+} as const;
+export type BotLevel = keyof typeof BOT_LEVELS;
+
 export class BotMatch implements Match {
   private worker = new Worker(new URL('../bot/worker.ts', import.meta.url), { type: 'module' });
   private asked = 0;
   private game: Game | null = null;
 
-  constructor(private events: MatchEvents, private turnLimit: number) {
+  constructor(private events: MatchEvents, private turnLimit: number, private level: BotLevel) {
     this.worker.onmessage = (e: MessageEvent<{ id: number; result: SearchResult }>) => {
       if (e.data.id !== this.asked || !this.game) return;
       this.events.move(1, this.game.turn, this.choose(this.game, e.data.result));
@@ -51,7 +63,7 @@ export class BotMatch implements Match {
     const me = g.players[1];
     const request: SearchRequest = {
       id: ++this.asked,
-      previews: 2,
+      previews: BOT_LEVELS[this.level].previews,
       sit: {
         board: toBoard(me.grid), current: pieceAt(g.seed, me.index), hold: me.hold, next: upcoming(g, me.index), chain: me.chain,
       },

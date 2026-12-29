@@ -120,15 +120,15 @@ function spinAt(b: Board, m: Mino, rot: Rot, x: number, y: number, kick: number)
     const cy = y - 1;
     // Corners in y-up terms: tl, tr, br, bl.
     const c = [filled(b, cx - 1, cy + 1), filled(b, cx + 1, cy + 1), filled(b, cx + 1, cy - 1), filled(b, cx - 1, cy - 1)];
-    const n = c.filter(Boolean).length;
-    if (n < 3) return 'none';
-    // Front corners are on the side the T's nub points to.
-    const front: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 0]];
-    const [a, d] = front[rot];
-    if ((c[a] && c[d]) || kick === 3) return 'full';
-    return 'mini';
+    if (c.filter(Boolean).length >= 3) {
+      // Front corners are on the side the T's nub points to.
+      const front: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 0]];
+      const [a, d] = front[rot];
+      return (c[a] && c[d]) || kick === 3 ? 'full' : 'mini';
+    }
   }
-  // all-mini+: any other piece that cannot move at all is a mini spin.
+  // all-mini+: anything else that cannot move at all is a mini spin, a T with
+  // fewer than three corners filled included.
   if (!fits(b, m, rot, x - 1, y) && !fits(b, m, rot, x + 1, y) && !fits(b, m, rot, x, y + 1) && !fits(b, m, rot, x, y - 1)) {
     return 'mini';
   }
@@ -237,15 +237,20 @@ export function attack(lines: number, spin: Spin, perfect: boolean, chain: Chain
   if (hard) {
     if (b2b > 0) base += 1;
     b2b += 1;
+  } else if (perfect) {
+    // A perfect clear keeps the chain alive and counts towards it.
+    b2b += 1;
+    if (b2b > 1) base += 1;
   } else {
-    // Breaking a long back-to-back releases its charge (surge).
-    if (b2b >= 4) surge = b2b - 1;
+    // Breaking a long back-to-back releases its charge (surge). The first hard
+    // clear only starts the chain, so B2B x4, where charging begins, is b2b 5.
+    if (b2b > 4) surge = b2b - 1;
     b2b = 0;
   }
   const combo = chain.combo + 1;
   let sent = base > 0 ? Math.floor(base * (1 + 0.25 * combo)) : combo >= 2 ? Math.floor(Math.log1p(1.25 * combo)) : 0;
   sent += surge;
-  if (perfect) { sent += 5; b2b += 1; }
+  if (perfect) sent += 5;
   return { sent, next: { b2b, combo } };
 }
 

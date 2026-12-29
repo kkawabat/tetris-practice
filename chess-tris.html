@@ -79,7 +79,16 @@
                 </section>
                 <section class="panel">
                     <h3>Against the bot</h3>
-                    <p class="muted">Play on your own. Same rules, and the bot moves as soon as the turn starts.</p>
+                    <p class="muted">Play on your own. Same rules. Higher levels plan further ahead.</p>
+                    <div class="row">
+                        <label for="botLevel">Level</label>
+                        <select id="botLevel">
+                            <option value="easy">Easy</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="hard">Hard</option>
+                            <option value="expert">Expert</option>
+                        </select>
+                    </div>
                     <div class="row"><button type="button" id="botBtn">Play the bot</button></div>
                 </section>
             </div>

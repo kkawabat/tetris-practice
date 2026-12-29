@@ -5,13 +5,14 @@ import { cellsAt, fits, Mino, Pose, spawnAt, Spin, turnPiece } from './bot/core'
 import {
   Game, isLegal, LastMove, Move, newGame, pending, pieceFor, Player, resolveTurn, RULES, Side, stackHeight, toBoard, upcoming,
 } from './chesstris/game';
-import { BotMatch, Match, MatchEvents, onlineAvailable, OnlineMatch } from './chesstris/match';
+import { BOT_LEVELS, BotLevel, BotMatch, Match, MatchEvents, onlineAvailable, OnlineMatch } from './chesstris/match';
 import { InputSink, Keyboard, keyLabel } from './input';
 import { drawScene, Outline, pieceColor, sizeSceneCanvas } from './replay/view';
 import { bindNumber, blurButtonsOnClick, loadSettings, renderBindings, saveSettings } from './settings';
 
 /** One more than the replay page, so a piece waiting at the top is seen whole. */
 const ROWS = 23;
+const LEVEL_KEY = 'tetris-practice:chess-tris:bot-level';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -221,7 +222,7 @@ export function startChessTris(): void {
     $('theirState').textContent = !live() ? '' : quiet ? 'not responding' : ready ? 'has moved' : 'thinking…';
     if (g.result) $('status').textContent = resultText();
     else if (live()) {
-      $('status').textContent = moves[me] ? `Waiting for ${opponent.toLowerCase()}…` : ready ? 'Your move. They are waiting.' : 'Your move.';
+      $('status').textContent = moves[me] ? `Waiting for the ${opponent.toLowerCase()}…` : ready ? 'Your move. They are waiting.' : 'Your move.';
     }
     document.title = live() && ready ? '● Your move · Chess-tris' : 'Chess-tris';
     $('resignBtn').hidden = !live();
@@ -280,10 +281,15 @@ export function startChessTris(): void {
     };
   });
   $('joinForm').onsubmit = (e) => { e.preventDefault(); join($<HTMLInputElement>('codeInput').value.trim().toUpperCase()); };
+  const levelEl = $<HTMLSelectElement>('botLevel');
+  const saved = localStorage.getItem(LEVEL_KEY);
+  if (saved && saved in BOT_LEVELS) levelEl.value = saved;
   $('botBtn').onclick = () => {
-    opponent = 'Bot';
+    const level = levelEl.value as BotLevel;
+    localStorage.setItem(LEVEL_KEY, level);
+    opponent = `${BOT_LEVELS[level].name} bot`;
     online = false;
-    match = new BotMatch(events, turnLimit());
+    match = new BotMatch(events, turnLimit(), level);
   };
 
   $('rematchBtn').onclick = () => match!.rematch();

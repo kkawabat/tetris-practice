@@ -33,6 +33,24 @@ describe('placement bot', () => {
     expect(attack(1, 'none', true, { b2b: 0, combo: -1 }).sent).toBe(5);
   });
 
+  it('charges surge from B2B x4, not before', () => {
+    // b2b counts hard clears: the first starts the chain, so x4 is the fifth.
+    expect(attack(1, 'none', false, { b2b: 4, combo: -1 })).toEqual({ sent: 0, next: { b2b: 0, combo: 0 } });
+    expect(attack(1, 'none', false, { b2b: 5, combo: -1 }).sent).toBe(4);
+    expect(attack(1, 'none', false, { b2b: 7, combo: -1 }).sent).toBe(6);
+  });
+
+  it('a perfect clear keeps the back-to-back chain', () => {
+    expect(attack(1, 'none', true, { b2b: 6, combo: -1 })).toEqual({ sent: 6, next: { b2b: 7, combo: 0 } });
+    expect(attack(4, 'none', true, { b2b: 1, combo: -1 }).next.b2b).toBe(2);
+  });
+
+  it('scores a T wedged in with only two corners filled as a mini', () => {
+    const b = rows(except(4, 5), except(4, 5, 6), 1 << 4);
+    const minis = placements(b, 't').filter((p) => p.spin === 'mini' && place(b, p).lines === 1);
+    expect(minis).not.toHaveLength(0);
+  });
+
   it('takes the T-spin double when it is right there', () => {
     const b = rows(except(1), except(0, 1, 2), 1 << 0);
     const r = search({ board: b, current: 't', hold: null, next: ['o'], chain: { b2b: 0, combo: -1 } }, 1);
