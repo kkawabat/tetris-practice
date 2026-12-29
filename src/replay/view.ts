@@ -34,11 +34,13 @@ export interface Scene {
   outlines?: Outline[];
   /** Big centred text over the board, e.g. a countdown. */
   banner?: string;
+  /** Rows to show; must match what the canvas was sized for. */
+  rows?: number;
 }
 
-export function sizeSceneCanvas(canvas: HTMLCanvasElement): void {
+export function sizeSceneCanvas(canvas: HTMLCanvasElement, rows = VISIBLE_ROWS): void {
   canvas.width = Math.round(BOARD_X + W * C + 5.2 * C);
-  canvas.height = VISIBLE_ROWS * C;
+  canvas.height = rows * C;
 }
 
 const SHAPES: Record<Mino, [number, number][]> = {
@@ -58,21 +60,22 @@ function drawMini(ctx: CanvasRenderingContext2D, m: Mino, cx: number, cy: number
 
 export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene): void {
   const { width, height } = ctx.canvas;
+  const rows = sc.rows ?? VISIBLE_ROWS;
   ctx.fillStyle = '#333';
   ctx.fillRect(0, 0, width, height);
   // Board well.
-  const toPx = (x: number, y: number): [number, number] => [BOARD_X + x * C, (VISIBLE_ROWS - 1 - y) * C];
+  const toPx = (x: number, y: number): [number, number] => [BOARD_X + x * C, (rows - 1 - y) * C];
   ctx.fillStyle = '#1e1e1e';
   ctx.fillRect(BOARD_X, 0, W * C, height);
   ctx.fillStyle = '#262626';
-  ctx.fillRect(BOARD_X, 0, W * C, (VISIBLE_ROWS - 20) * C);
+  ctx.fillRect(BOARD_X, 0, W * C, (rows - 20) * C);
   ctx.strokeStyle = 'rgba(255,255,255,0.05)';
   ctx.lineWidth = 1;
   for (let x = 1; x < W; x++) { ctx.beginPath(); ctx.moveTo(BOARD_X + x * C, 0); ctx.lineTo(BOARD_X + x * C, height); ctx.stroke(); }
-  for (let y = 1; y < VISIBLE_ROWS; y++) { ctx.beginPath(); ctx.moveTo(BOARD_X, y * C); ctx.lineTo(BOARD_X + W * C, y * C); ctx.stroke(); }
+  for (let y = 1; y < rows; y++) { ctx.beginPath(); ctx.moveTo(BOARD_X, y * C); ctx.lineTo(BOARD_X + W * C, y * C); ctx.stroke(); }
 
   const cell = (x: number, y: number, fill: string, alpha = 1) => {
-    if (y < 0 || y >= VISIBLE_ROWS) return;
+    if (y < 0 || y >= rows) return;
     const [px, py] = toPx(x, y);
     ctx.globalAlpha = alpha;
     ctx.fillStyle = fill;
@@ -80,7 +83,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene): void {
     ctx.globalAlpha = 1;
   };
 
-  for (let y = 0; y < Math.min(VISIBLE_ROWS, sc.cells.length); y++) {
+  for (let y = 0; y < Math.min(rows, sc.cells.length); y++) {
     for (let x = 0; x < W; x++) if (sc.cells[y][x]) cell(x, y, pieceColor(sc.cells[y][x]));
   }
 
@@ -97,7 +100,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene): void {
 
   for (const o of sc.outlines ?? []) {
     for (const [x, y] of o.cells) {
-      if (y < 0 || y >= VISIBLE_ROWS) continue;
+      if (y < 0 || y >= rows) continue;
       const [px, py] = toPx(x, y);
       if (o.fill) { ctx.globalAlpha = 0.3; ctx.fillStyle = o.color; ctx.fillRect(px + 1, py + 1, C - 2, C - 2); ctx.globalAlpha = 1; }
       ctx.strokeStyle = o.color;
