@@ -50,9 +50,8 @@ URL and run `npm install`.
 
 Its signaling server (Cloud Run) and TURN relay already run, and signaling
 accepts sockets from `games.kankawabata.com`, `kkawabat.github.io` and
-`localhost:3000`. The build reads the server's public address from
-`SIGNALING_SERVER_URL` (an Actions variable or secret on this repo). Without
-it, a deployed page offers only the bot. No GCP credentials belong here.
+`localhost:3000`. Builds use the address in `vite.config.ts`; set
+`SIGNALING_SERVER_URL` to override it. No GCP credentials belong here.
 
 To try it locally: `npm run dev` in gamework's `server/`, `npm run dev` here,
 and open the page in two windows.
