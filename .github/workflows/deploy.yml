@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          SIGNALING_SERVER_URL: ${{ vars.SIGNALING_SERVER_URL || secrets.SIGNALING_SERVER_URL }}
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:

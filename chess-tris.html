@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess-tris</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
+    <link rel="stylesheet" href="./styles.css">
+    <style>
+        [hidden] { display: none !important; }
+        .container.trainer { max-width: 80em; }
+        #lobby { max-width: 40em; margin: 0 auto; }
+        .rules { text-align: left; padding-left: 1.2em; line-height: 1.5; }
+        .rules li { margin: 0.3em 0; }
+        .row { display: flex; gap: 0.75em; align-items: center; justify-content: center; flex-wrap: wrap; margin: 0.5em 0; }
+        .row button { margin: 0; }
+        select, input[type=text], input[type=number] { font-family: inherit; font-size: 1em; padding: 0.4em; }
+        #codeInput { width: 9em; text-align: center; letter-spacing: 0.15em; text-transform: uppercase; }
+        #roomCode { font-size: 2em; letter-spacing: 0.2em; color: orange; }
+        #roomLink { flex: 1 1 14em; min-width: 0; }
+        #message { min-height: 1.4em; margin: 0.75em 0; }
+        #status { color: orange; font-size: 1.15em; min-height: 1.4em; }
+        .boards { display: flex; gap: 1em 1.5em; justify-content: center; align-items: flex-start; flex-wrap: wrap; text-align: left; margin: 0.75em 0; }
+        .seat { flex: 1 1 18em; max-width: 490px; min-width: 0; }
+        .seat canvas { display: block; border-radius: 4px; max-width: 100%; height: auto; }
+        .seat h3 { display: flex; justify-content: space-between; }
+        .seat h3 span + span { color: #999; font-weight: 400; }
+        .seat p { min-height: 1.3em; }
+        .touch { display: none; }
+        .touch button { margin: 0; padding: 0.7em 0.9em; }
+        @media (pointer: coarse) { .touch { display: flex; } }
+        .settings-grid { display: grid; grid-template-columns: 1fr 6em; gap: 0.35em 0.75em; align-items: center; }
+        .settings-grid input[type=number] { width: 100%; }
+        .binding-row { display: flex; justify-content: space-between; align-items: center; margin: 0.2em 0; }
+        .binding-row button { min-width: 7em; margin: 0; padding: 0.2em 0.5em; }
+        #game details { max-width: 30em; margin: 0.75em auto; text-align: left; }
+        details summary { cursor: pointer; }
+    </style>
+</head>
+<body>
+    <a class="back-link" href="./index.html" title="Back to all drills">←</a>
+    <div class="container trainer">
+        <h1>Chess-tris</h1>
+
+        <div id="lobby">
+            <div class="panel">
+                <ul class="rules">
+                    <li>No clock. Take as long as you like over each piece.</li>
+                    <li>Both players get the same pieces and place one each per turn. Moves stay secret until both are in, then the turn plays out on both boards.</li>
+                    <li>Clears attack as in TETR.IO. Garbage shows on the red meter for one full turn before it lands. Attack to cancel it, or clear a line to hold it off.</li>
+                    <li>Top out and you lose. At the turn limit, more attack wins, then the lower stack.</li>
+                </ul>
+            </div>
+            <div class="row">
+                <label for="turnLimit">Turn limit</label>
+                <select id="turnLimit">
+                    <option value="50">50 pieces</option>
+                    <option value="100" selected>100 pieces</option>
+                    <option value="200">200 pieces</option>
+                    <option value="0">None, play to top-out</option>
+                </select>
+            </div>
+            <div id="online">
+                <div class="row"><button type="button" id="hostBtn">Invite a player</button></div>
+                <form class="row" id="joinForm">
+                    <input type="text" id="codeInput" maxlength="6" placeholder="Room code" aria-label="Room code" autocomplete="off">
+                    <button type="submit">Join</button>
+                </form>
+            </div>
+            <div class="row"><button type="button" id="botBtn">Play the bot</button></div>
+            <div class="panel" id="invite" hidden>
+                <p>Send this link, or read out the code.</p>
+                <p id="roomCode"></p>
+                <div class="row"><input type="text" id="roomLink" readonly aria-label="Invite link"><button type="button" id="copyBtn">Copy link</button></div>
+            </div>
+            <p id="message" role="status"></p>
+        </div>
+
+        <div id="game" hidden>
+            <p class="muted" id="turn"></p>
+            <p id="status" role="status"></p>
+            <div class="boards">
+                <div class="seat">
+                    <h3><span>You</span></h3>
+                    <canvas id="myBoard"></canvas>
+                    <div class="row touch">
+                        <button type="button" data-key="left" aria-label="Move left">←</button>
+                        <button type="button" data-key="right" aria-label="Move right">→</button>
+                        <button type="button" data-key="ccw" aria-label="Rotate counter-clockwise">↺</button>
+                        <button type="button" data-key="cw" aria-label="Rotate clockwise">↻</button>
+                        <button type="button" data-key="flip">180</button>
+                        <button type="button" data-key="soft">Floor</button>
+                        <button type="button" data-key="hold">Hold</button>
+                        <button type="button" data-key="restart">Reset</button>
+                        <button type="button" data-key="drop">Commit</button>
+                    </div>
+                    <p class="muted" id="myStats"></p>
+                    <p class="muted" id="myLast"></p>
+                </div>
+                <div class="seat">
+                    <h3><span id="theirName"></span><span id="theirState"></span></h3>
+                    <canvas id="theirBoard"></canvas>
+                    <p class="muted" id="theirStats"></p>
+                    <p class="muted" id="theirLast"></p>
+                </div>
+            </div>
+            <p class="muted" id="keysHint"></p>
+            <div class="row">
+                <button type="button" id="rematchBtn" hidden>Rematch</button>
+                <button type="button" id="resignBtn">Resign</button>
+                <button type="button" id="leaveBtn">Leave</button>
+            </div>
+            <details class="panel">
+                <summary>Handling and keys</summary>
+                <div class="settings-grid">
+                    <label for="das">DAS (ms)</label><input type="number" id="das" min="0" step="1">
+                    <label for="arr">ARR (ms, 0 = instant)</label><input type="number" id="arr" min="0" step="1">
+                    <label for="allow180">Allow 180 rotation</label><input type="checkbox" id="allow180">
+                </div>
+                <div id="bindings"></div>
+            </details>
+        </div>
+    </div>
+
+    <script type="module">
+        import { startChessTris } from './src/ChessTris.ts';
+        startChessTris();
+    </script>
+</body>
+</html>

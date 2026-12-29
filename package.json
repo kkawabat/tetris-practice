@@ -18,6 +18,7 @@
     "vite": "^4.5.14"
   },
   "dependencies": {
-    "@haelp/teto": "^4.2.8"
+    "@haelp/teto": "^4.2.8",
+    "gamework": "https://codeload.github.com/kkawabat/gamework/tar.gz/fb7a6c2d809e1199e065dc2edc3fb3334f6211c2"
   }
 }

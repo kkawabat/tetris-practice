@@ -93,6 +93,27 @@ export interface Placement {
   spin: Spin;
 }
 
+/** Where a new piece appears, bumped up a row if blocked; null = topped out. */
+export function spawnAt(b: Board, m: Mino): { x: number; y: number } | null {
+  const { x, y } = spawnOf(m);
+  if (fits(b, m, 0, x, y)) return { x, y };
+  return fits(b, m, 0, x, y + 1) ? { x, y: y + 1 } : null;
+}
+
+export interface Pose { rot: Rot; x: number; y: number }
+
+/** Rotate by 1 (CW), 3 (CCW) or 2 (180), with kicks. `spin` is what locking there would score. */
+export function turnPiece(b: Board, m: Mino, p: Pose, turn: 1 | 2 | 3): (Pose & { spin: Spin }) | null {
+  if (m === 'o') return null;
+  const rot = ((p.rot + turn) % 4) as Rot;
+  const tests: XY[] = [[0, 0], ...(m === 'i' ? I_KICKS : KICKS)[`${p.rot}${rot}`]];
+  for (let k = 0; k < tests.length; k++) {
+    const x = p.x + tests[k][0], y = p.y - tests[k][1];
+    if (fits(b, m, rot, x, y)) return { rot, x, y, spin: spinAt(b, m, rot, x, y, k - 1) };
+  }
+  return null;
+}
+
 function spinAt(b: Board, m: Mino, rot: Rot, x: number, y: number, kick: number): Spin {
   if (m === 't') {
     const cx = x + 1;
